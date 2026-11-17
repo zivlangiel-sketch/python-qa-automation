@@ -15,6 +15,8 @@ def validate_order(order):
     paid = order["paid"]
     if type(paid) is not bool:
         return False
+    if paid == True and total == 0:
+        return False
 
     return True
 ###############################
@@ -24,8 +26,9 @@ def validate_order(order):
     ({"order_id": 0, "total": 150, "paid": True}, False),
     ({"order_id": 104, "total": -20, "paid": True}, False),
     ({"order_id": 105, "total": 300, "paid": "yes"}, False),
-    ({"order_id": 106, "total": 100}, False)
-], ids=["O1", "O2", "O3", "O4", "O5", "O6"])
+    ({"order_id": 106, "total": 100}, False),
+    ({"order_id": 107, "total": 0,"paid": True}, False)
+], ids=["O1", "O2", "O3", "O4", "O5", "O6", "O7"])
 
 def test_validate_order(order, expected):
     actual = validate_order(order)
