@@ -1,0 +1,11 @@
+
+{
+  "cases": [
+    {"case_id": "C01", "expected": "Account created", "actual": "Account created"},
+    {"case_id": "C02", "expected": "Order shipped", "actual": "  Order shipped  "},
+    {"case_id": "C03", "expected": "Payment declined", "actual": "Payment approved"},
+    {"case_id": "C04", "expected": "Reset password", "actual": ""},
+    {"case_id": "C05", "expected": "Ticket opened", "actual": null},
+    {"case_id": "C06", "expected": "Refund issued"}
+  ]
+}

@@ -1,0 +1,42 @@
+
+[
+  {
+    "id": 1,
+    "response": "RAG retrieves documents",
+    "expected_keyword": "RAG"
+  },
+  {
+    "id": 2,
+    "response": "Python supports automation",
+    "expected_keyword": "Java"
+  },
+  {
+    "id": 3,
+    "response": "API testing with pytest",
+    "expected_keyword": "pytest"
+  },
+  {
+    "id": 4,
+    "response": "The model returned an error"
+  },
+  {
+    "id": 5,
+    "response": "SQL is used for databases",
+    "expected_keyword": "SQL"
+  },
+  {
+    "id": 6,
+    "response": "RAG retrieves documents",
+    "expected_keyword": "   "
+  },
+  {
+    "id": 7,
+    "response": "RAG retrieves documents",
+    "expected_keyword": null
+  },
+  {
+    "id": 8,
+    "response": 123,
+    "expected_keyword": "RAG"
+  }
+]
