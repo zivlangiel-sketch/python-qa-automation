@@ -1,5 +1,7 @@
 import pytest
 from coupons import validate_coupon
+
+
 ##############################
 @pytest.mark.parametrize("coupon, expected", [({"code": "super1", "active": False, "discount": 45}, True),
                                               ({"code": "super2", "active": True, "discount": 31}, False),
@@ -12,3 +14,21 @@ from coupons import validate_coupon
                                               ])
 def test_validate_coupon(coupon, expected):
     assert validate_coupon(coupon) == expected
+
+###############################################################
+@pytest.mark.parametrize(
+    "discount, active, expected",
+    [
+    (20, True, True),
+    (35, True, False),
+    (45, False, True),
+    ])
+
+
+def test_valid_coupon_with_fixture(valid_coupon, discount, active, expected):
+    coupon = valid_coupon.copy()
+    coupon["discount"] = discount
+    coupon["active"] = active
+
+    actual = validate_coupon(coupon)
+    assert actual == expected
