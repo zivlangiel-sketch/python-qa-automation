@@ -5,6 +5,9 @@ import pytest
 import requests
 from pprint import pprint
 
+from api_helpers import get_users
+
+
 def test_get_user(dummyjson_base_url):
     response = requests.get(f"{dummyjson_base_url}/users/1", timeout=10)
     assert response.status_code == 200
@@ -243,7 +246,23 @@ def test_are_coordinates_valid(coordinates,expected):
     actual = are_coordinates_valid(coordinates)
     assert actual == expected
 
-def test_invalid_coordinates()
+def test_users_schema(dummyjson_base_url):
+    users = get_users(dummyjson_base_url,5)
+    assert len(users) == 5
+    required_address_fields = {"city": str, "state": str, "postalCode": str, "coordinates": dict}
+    required_fields = {"id": int, "firstName": str,"lastName": str,"email": str, "age": int,"address": dict,"height": (int,float)}
+    for user in users:
+        for field, expected_type in required_fields.items():
+            assert field in user, f"missing field: {field}"
+            assert isinstance(user[field],expected_type), f"Wrong field type for field : {field}. expected: {expected_type}"
+        address = user["address"]
+        for field , expected_type in required_address_fields.items():
+            assert field in address, f"missing field: {field}"
+            assert isinstance(address[field], expected_type), f"Wrong field type for field : {field}. expected: {expected_type}"
+
+
+
+
 
 
 

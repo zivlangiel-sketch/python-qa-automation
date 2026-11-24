@@ -1,6 +1,8 @@
 import requests
 import pytest
 from api_helpers import get_users
+from api_helpers import get_user_by_id
+from pprint import pprint
 
 @pytest.mark.parametrize("limit",
     [3,5,10,16,35,99]
@@ -38,6 +40,18 @@ def test_users_personal_details(dummyjson_base_url):
         assert type(user["firstName"]) == str and user["firstName"].strip() != ""
         assert "email" in user
         assert "@" in user["email"]
+
+def test_users_details_consistency(dummyjson_base_url):
+    users = get_users(dummyjson_base_url,3)
+    for user in users:
+        user_id = user["id"]
+
+        response = get_user_by_id(dummyjson_base_url,user_id)
+        assert response.status_code == 200
+        user_details = response.json()
+        assert user["id"] == user_details["id"]
+        assert user["firstName"] == user_details["firstName"]
+        assert user["email"] == user_details["email"]
 
 
 

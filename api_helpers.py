@@ -6,3 +6,29 @@ def get_users(dummyjson_base_url, limit, skip = 0):
     response_json = response.json()
     users = response_json["users"]
     return users
+
+def login(dummyjson_base_url, username, password):
+    payload = {"username": username,"password":password}
+    response = requests.post(f"{dummyjson_base_url}/auth/login",json=payload,timeout=10)
+    return response
+
+def get_user_by_id(dummyjson_base_url,user_id):
+    return requests.get(f"{dummyjson_base_url}/users/{user_id}")
+
+def get_authenticated_user(dummyjson_base_url,token):
+    return requests.get(f"{dummyjson_base_url}/auth/me", headers={"Authorization":f"Bearer {token}"}, timeout=10)
+
+def get_products(dummyjson_base_url, skip=0):
+    response = requests.get(f"{dummyjson_base_url}/products",params={"limit": limit, "skip": skip})
+    return response
+
+def search_products(dummyjson_base_url,query):
+    response = requests.get(f"{dummyjson_base_url}/products/search",params={"q" : query})
+    return response
+
+def validate_schema(data, required_fields):
+    for field, expected_type in required_fields.items():
+        assert field in data, f"missing field: {field}"
+        assert isinstance(data[field],expected_type), f"Wrong field type for field : {field}. expected: {expected_type}"
+
+
