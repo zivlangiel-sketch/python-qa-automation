@@ -1,4 +1,6 @@
 import pytest
+import requests
+
 
 @pytest.fixture
 def valid_coupon():
@@ -9,3 +11,23 @@ def valid_coupon():
 @pytest.fixture
 def base_url():
     return "https://jsonplaceholder.typicode.com"
+
+@pytest.fixture
+def dummyjson_base_url():
+    return "https://dummyjson.com"
+
+@pytest.fixture
+def auth_headers(dummyjson_base_url):
+    payload = {"username":"emilys", "password":"emilyspass"}
+    response = requests.post(f"{dummyjson_base_url}/auth/login",json=payload,timeout=10)
+    assert response.status_code == 200
+    token = response.json()["accessToken"]
+    return {"Authorization": f"Bearer {token}"}
+
+@pytest.fixture
+def current_user(dummyjson_base_url,auth_headers):
+    response = requests.get(f"{dummyjson_base_url}/auth/me",headers=auth_headers,timeout=10)
+    assert response.status_code == 200
+    me = response.json()
+    return me
+
