@@ -1,5 +1,6 @@
 import pytest
 import requests
+from api_helpers import get_cart_by_id
 
 
 @pytest.fixture
@@ -30,4 +31,13 @@ def current_user(dummyjson_base_url,auth_headers):
     assert response.status_code == 200
     me = response.json()
     return me
+
+@pytest.fixture
+def cart_data(dummyjson_base_url):
+    def fetch_cart(cart_id):
+        response = get_cart_by_id(dummyjson_base_url, cart_id)
+        assert response.status_code == 200
+        return response.json()
+
+    return fetch_cart
 

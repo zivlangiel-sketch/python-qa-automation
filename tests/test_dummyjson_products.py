@@ -22,7 +22,7 @@ def test_products_search(dummyjson_base_url):
 
 
 def test_products_validation(dummyjson_base_url):
-    response = get_products(dummyjson_base_url, 5)
+    response = get_products(dummyjson_base_url,limit=5)
     assert response.status_code == 200
     response_body = response.json()
     products = response_body["products"]

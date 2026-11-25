@@ -15,8 +15,7 @@ def test_user_response_structure_debug(dummyjson_base_url):
     response = requests.get(f"{dummyjson_base_url}/users/1",timeout=10)
     assert response.status_code == 200
     data = response.json()
-    pprint(data)
-    user_id = data["user"]["id"]
+    user_id = data["id"]
     assert user_id == 1
 
 @pytest.mark.parametrize("password,expected_message",

@@ -18,7 +18,7 @@ def get_user_by_id(dummyjson_base_url,user_id):
 def get_authenticated_user(dummyjson_base_url,token):
     return requests.get(f"{dummyjson_base_url}/auth/me", headers={"Authorization":f"Bearer {token}"}, timeout=10)
 
-def get_products(dummyjson_base_url, skip=0):
+def get_products(dummyjson_base_url,limit, skip=0):
     response = requests.get(f"{dummyjson_base_url}/products",params={"limit": limit, "skip": skip})
     return response
 
@@ -30,5 +30,11 @@ def validate_schema(data, required_fields):
     for field, expected_type in required_fields.items():
         assert field in data, f"missing field: {field}"
         assert isinstance(data[field],expected_type), f"Wrong field type for field : {field}. expected: {expected_type}"
+
+def get_cart_by_id(dummyjson_base_url,cart_id):
+    response = requests.get(f"{dummyjson_base_url}/carts/{cart_id}", timeout=10)
+    return response
+
+
 
 
