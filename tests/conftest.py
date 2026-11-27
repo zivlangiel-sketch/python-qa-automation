@@ -1,6 +1,6 @@
 import pytest
 import requests
-from api_helpers import get_cart_by_id
+from api_helpers import get_cart_by_id, get_recipes_by_id
 
 
 @pytest.fixture
@@ -40,4 +40,13 @@ def cart_data(dummyjson_base_url):
         return response.json()
 
     return fetch_cart
+
+@pytest.fixture
+def recipe_data(dummyjson_base_url):
+    def fetch_recipe(recipe_id):
+        response = get_recipes_by_id(dummyjson_base_url, recipe_id)
+        assert response.status_code == 200
+        return response.json()
+
+    return fetch_recipe
 

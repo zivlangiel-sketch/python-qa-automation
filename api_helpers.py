@@ -1,5 +1,11 @@
 import requests
 
+def error_message(error_prefix, field, expected, actual):
+    return (
+        f"{error_prefix} | {field} mismatch. "
+        f"Expected: {expected}, Actual: {actual}"
+    )
+
 def get_users(dummyjson_base_url, limit, skip = 0):
     response = requests.get(f"{dummyjson_base_url}/users",params={"limit":limit,"skip":skip},timeout=10)
     assert response.status_code == 200
@@ -34,6 +40,23 @@ def validate_schema(data, required_fields):
 def get_cart_by_id(dummyjson_base_url,cart_id):
     response = requests.get(f"{dummyjson_base_url}/carts/{cart_id}", timeout=10)
     return response
+
+def get_recipes(dummyjson_base_url,limit=30):
+    return requests.get(f"{dummyjson_base_url}/recipes",params={"limit": limit} ,timeout=10)
+
+def get_recipes_by_id(dummyjson_base_url, id):
+    return requests.get(f"{dummyjson_base_url}/recipes/{id}")
+
+def get_recipes_by_search(dummyjson_base_url, query):
+    return requests.get(f"{dummyjson_base_url}/recipes/search", params={"q": query})
+
+def get_quotes(dummyjson_base_url,limit=30, skip = 0):
+    return requests.get(f"{dummyjson_base_url}/quotes",params={"limit": limit, "skip": skip})
+
+def get_quote_by_id(dummyjson_base_url, quote_id):
+    return requests.get(f"{dummyjson_base_url}/quotes/{quote_id}",timeout=10)
+
+
 
 
 
