@@ -56,6 +56,15 @@ def get_quotes(dummyjson_base_url,limit=30, skip = 0):
 def get_quote_by_id(dummyjson_base_url, quote_id):
     return requests.get(f"{dummyjson_base_url}/quotes/{quote_id}",timeout=10)
 
+def get_comments(dummyjson_base_url, limit=0, skip=0):
+    return requests.get(f"{dummyjson_base_url}/comments", params= {"limit": limit, "skip": skip},timeout=10)
+
+def get_comments_by_id(dummyjson_base_url, comment_id):
+    return requests.get(f"{dummyjson_base_url}/comments/{comment_id}", timeout=10)
+
+def get_comments_by_post_id(dummyjson_base_url, post_id):
+    return requests.get(f"{dummyjson_base_url}/comments/post/{post_id}")
+
 
 
 
