@@ -34,8 +34,17 @@ def search_products(dummyjson_base_url,query):
 
 def validate_schema(data, required_fields):
     for field, expected_type in required_fields.items():
-        assert field in data, f"missing field: {field}"
-        assert isinstance(data[field],expected_type), f"Wrong field type for field : {field}. expected: {expected_type}"
+        assert field in data, f"Missing field: {field}"
+
+        if isinstance(expected_type, tuple):
+            valid_type = type(data[field]) in expected_type
+        else:
+            valid_type = type(data[field]) == expected_type
+
+        assert valid_type, (
+            f"Wrong field type for field: {field}. "
+            f"Expected: {expected_type}. "
+            f"Actual: {type(data[field])}"        )
 
 def get_cart_by_id(dummyjson_base_url,cart_id):
     response = requests.get(f"{dummyjson_base_url}/carts/{cart_id}", timeout=10)
