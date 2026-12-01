@@ -10,7 +10,7 @@ def valid_coupon():
              "active": True
             }
 @pytest.fixture
-def base_url():
+def jsonplaceholder_base_url():
     return "https://jsonplaceholder.typicode.com"
 
 @pytest.fixture

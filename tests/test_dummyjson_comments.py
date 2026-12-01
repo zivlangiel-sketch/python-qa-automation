@@ -76,7 +76,7 @@ def test_get_comments_pagination(dummyjson_base_url, limit, skip):
 
 @pytest.mark.parametrize("post_id",
     [
-        1, 20, 50, 50, 120
+        1, 20, 50, 80, 120
     ]
 )
 def test_get_comments_by_post_id(dummyjson_base_url, post_id):

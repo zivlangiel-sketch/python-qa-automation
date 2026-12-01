@@ -9,8 +9,8 @@ import pprint
         (21,21)
     ]
 )
-def test_get_user_posts(base_url,post_id,expected_id):
-    response = requests.get(f"{base_url}/posts/{post_id}", timeout=10)
+def test_get_user_posts(jsonplaceholder_base_url, post_id, expected_id):
+    response = requests.get(f"{jsonplaceholder_base_url}/posts/{post_id}", timeout=10)
     assert response.status_code == 200
     post = response.json()
     assert "id" in post and post["id"] == expected_id
@@ -20,8 +20,8 @@ def test_get_user_posts(base_url,post_id,expected_id):
     assert "body" in post and type(post["body"]) == str
     assert post["body"].strip() != ""
 
-def test_post_not_found(base_url):
-    response = requests.get(f"{base_url}/posts/9999", timeout=10)
+def test_post_not_found(jsonplaceholder_base_url):
+    response = requests.get(f"{jsonplaceholder_base_url}/posts/9999", timeout=10)
     assert response.status_code == 404
     post = response.json()
     assert post == {}
@@ -35,9 +35,9 @@ def test_post_not_found(base_url):
 
     ]
 )
-def test_create_post(base_url, payload):
+def test_create_post(jsonplaceholder_base_url, payload):
 
-    request = requests.post(f"{base_url}/posts", json=payload, timeout=10)
+    request = requests.post(f"{jsonplaceholder_base_url}/posts", json=payload, timeout=10)
     assert request.status_code == 201
     created_post = request.json()
     assert payload["title"] == created_post["title"]
@@ -46,9 +46,9 @@ def test_create_post(base_url, payload):
     assert "id" in created_post
     assert type(created_post["id"]) == int and created_post["id"] > 0
 
-def test_create_post_missing_title(base_url):
+def test_create_post_missing_title(jsonplaceholder_base_url):
     payload = {"body": "first", "userId": 1}
-    request = requests.post(f"{base_url}/posts",json=payload, timeout=10)
+    request = requests.post(f"{jsonplaceholder_base_url}/posts", json=payload, timeout=10)
     body = request.json()
     assert request.status_code == 201
     assert body["body"] == payload["body"]

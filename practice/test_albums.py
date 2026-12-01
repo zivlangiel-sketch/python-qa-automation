@@ -9,8 +9,6 @@ def get_albums(user_id):
     response = requests.get(url, timeout=10)
     return response
 
-pprint(get_albums(1).json())
-
 @pytest.mark.parametrize("user_id, expected_http", [
 (1,200),
 (2,200),

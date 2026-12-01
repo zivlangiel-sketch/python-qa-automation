@@ -1,5 +1,5 @@
 import pytest
-from api_helpers import validate_schema, get_quotes, get_quote_by_id
+from api_helpers import validate_schema, get_quotes, get_quote_by_id, get_all_quotes
 
 REQUIRED_QUOTES_CATALOG_FIELDS = {
     "quotes": list,
@@ -47,18 +47,47 @@ def test_get_quote_invalid_id(dummyjson_base_url,id):
     response = get_quote_by_id(dummyjson_base_url,quote_id=id)
     assert response.status_code == 404
 
-@pytest.mark.parametrize("limit, skip, expected_quotes",
-    [
-        (5,0,5),(10,5,10),(20,10,20)
-    ]
-)
+@pytest.mark.parametrize("limit, skip, expected_quotes", [
+    (5, 0, 5),
+    (10, 5, 10),
+    (20, 10, 20)
+])
 def test_quotes_pagination(dummyjson_base_url, limit, skip, expected_quotes):
-    response = get_quotes(dummyjson_base_url,limit=limit, skip=skip)
+    all_quotes = get_all_quotes(dummyjson_base_url)
+
+    all_ids = []
+    for quote in all_quotes:
+        all_ids.append(quote["id"])
+
+    response = get_quotes(dummyjson_base_url, limit=limit, skip=skip)
     assert response.status_code == 200
     response_body = response.json()
+
     assert response_body["limit"] == limit
     assert response_body["skip"] == skip
+    assert response_body["total"] == len(all_quotes)
     assert len(response_body["quotes"]) == expected_quotes
+
+    page_ids = []
+    for quote in response_body["quotes"]:
+        page_ids.append(quote["id"])
+
+    expected_ids = all_ids[skip:skip + limit]
+
+    assert page_ids == expected_ids
+
+def test_quotes_last_page(dummyjson_base_url):
+    all_quotes = get_all_quotes(dummyjson_base_url)
+    assert len(all_quotes) >= 2
+    limit = 5
+    skip = len(all_quotes) - 2
+    response = get_quotes(dummyjson_base_url, limit=limit, skip=skip)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total"] == len(all_quotes)
+    assert data["skip"] == skip
+    assert len(data["quotes"]) == 2
+    assert data["quotes"] == all_quotes[-2:]
 
 
 def test_quotes_pagination_no_overlap(dummyjson_base_url):
