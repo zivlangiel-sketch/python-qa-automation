@@ -1,15 +1,11 @@
-from asyncio import timeout
-from types import NoneType
-
 import pytest
 import requests
-from pprint import pprint
 
-from api_helpers import get_users
+from api_helpers import TIMEOUT, get_users, validate_schema
 
 
 def test_get_user(dummyjson_base_url):
-    response = requests.get(f"{dummyjson_base_url}/users/1", timeout=10)
+    response = requests.get(f"{dummyjson_base_url}/users/1", timeout=TIMEOUT)
     assert response.status_code == 200
     user = response.json()
     for field in ["firstName","lastName","email"]:
@@ -20,25 +16,24 @@ def test_get_user(dummyjson_base_url):
 
 
 def test_user_posts_relationship(dummyjson_base_url):
-    response = requests.get(f"{dummyjson_base_url}/users/5",timeout=10)
+    response = requests.get(f"{dummyjson_base_url}/users/5",timeout=TIMEOUT)
     assert response.status_code == 200
     user = response.json()
-    id = user["id"]
-    print(id)
+    user_id = user["id"]
 
-    posts_response = requests.get(f"{dummyjson_base_url}/users/{id}/posts",timeout=10)
+    posts_response = requests.get(f"{dummyjson_base_url}/users/{user_id}/posts",timeout=TIMEOUT)
     assert posts_response.status_code == 200
     posts = posts_response.json()
     user_posts = posts["posts"]
     assert type(user_posts) == list
     assert len(user_posts) > 0
     for post in user_posts:
-        assert post["userId"] == id
+        assert post["userId"] == user_id
 
 def test_authenticated_user_data_consistency(dummyjson_base_url,current_user):
     user_id = current_user["id"]
 
-    response = requests.get(f"{dummyjson_base_url}/users/{user_id}",timeout=10)
+    response = requests.get(f"{dummyjson_base_url}/users/{user_id}",timeout=TIMEOUT)
     assert response.status_code == 200
     user = response.json()
     req_fields = ["id", "username","email"]
@@ -46,7 +41,7 @@ def test_authenticated_user_data_consistency(dummyjson_base_url,current_user):
         assert current_user[field] == user[field]
 #משיכת רשימה של 5 משתמשים והדיקה של הראשון ברשימה
 def test_user_list_details_consistency(dummyjson_base_url):
-    response = requests.get(f"{dummyjson_base_url}/users?limit=5",timeout=10)
+    response = requests.get(f"{dummyjson_base_url}/users?limit=5",timeout=TIMEOUT)
     assert response.status_code == 200
     response_body = response.json()
     users_list = response_body["users"]
@@ -55,7 +50,7 @@ def test_user_list_details_consistency(dummyjson_base_url):
     first_user = users_list[0]
     first_user_id = first_user["id"]
 
-    response = requests.get(f"{dummyjson_base_url}/users/{first_user_id}",timeout=10)
+    response = requests.get(f"{dummyjson_base_url}/users/{first_user_id}",timeout=TIMEOUT)
     assert response.status_code == 200
     user_response = response.json()
     req_fields = ["id", "firstName","lastName","email"]
@@ -63,7 +58,7 @@ def test_user_list_details_consistency(dummyjson_base_url):
         assert user_response[field] == first_user[field]
 
 def test_all_users_list_details_consistency(dummyjson_base_url):
-    response = requests.get(f"{dummyjson_base_url}/users",params={"limit":5},timeout=10)
+    response = requests.get(f"{dummyjson_base_url}/users",params={"limit":5},timeout=TIMEOUT)
     assert response.status_code == 200
     response_body = response.json()
     users_list = response_body["users"]
@@ -73,14 +68,14 @@ def test_all_users_list_details_consistency(dummyjson_base_url):
     req_fields = ["id", "firstName", "lastName", "email"]
     for user in users_list:
         user_id = user["id"]
-        response = requests.get(f"{dummyjson_base_url}/users/{user_id}",timeout=10)
+        response = requests.get(f"{dummyjson_base_url}/users/{user_id}",timeout=TIMEOUT)
         assert response.status_code == 200
         user_response = response.json()
         for field in req_fields:
             assert user_response[field] == user[field]
 
 def test_users_pagination(dummyjson_base_url):
-    response_no_page = requests.get(f"{dummyjson_base_url}/users",params={"limit":5,"skip":0},timeout=10)
+    response_no_page = requests.get(f"{dummyjson_base_url}/users",params={"limit":5,"skip":0},timeout=TIMEOUT)
     assert response_no_page.status_code == 200
     res_no_page_body = response_no_page.json()
     users_list = res_no_page_body["users"]
@@ -89,7 +84,7 @@ def test_users_pagination(dummyjson_base_url):
     for users in users_list:
         user_ids.append(users["id"])
 
-    response_with_page = requests.get(f"{dummyjson_base_url}/users",params={"limit":5,"skip":5},timeout=10)
+    response_with_page = requests.get(f"{dummyjson_base_url}/users",params={"limit":5,"skip":5},timeout=TIMEOUT)
     assert response_with_page.status_code == 200
     res_with_page_body = response_with_page.json()
     users_list_after_page = res_with_page_body["users"]
@@ -102,11 +97,11 @@ def test_users_pagination(dummyjson_base_url):
         assert number not in user_ids_after_page
 
 def test_users_pagination_beyond_total(dummyjson_base_url):
-    response = requests.get(f"{dummyjson_base_url}/users",timeout=10)
+    response = requests.get(f"{dummyjson_base_url}/users",timeout=TIMEOUT)
     assert response.status_code == 200
     response_body = response.json()
     total = response_body["total"]
-    response2 = requests.get(f"{dummyjson_base_url}/users",params={"limit":5,"skip": total},timeout=10)
+    response2 = requests.get(f"{dummyjson_base_url}/users",params={"limit":5,"skip": total},timeout=TIMEOUT)
     assert response2.status_code == 200
     response2_body = response2.json()
     users = response2_body["users"]
@@ -120,7 +115,7 @@ def test_users_pagination_beyond_total(dummyjson_base_url):
     ]
 )
 def test_users_pagination_parametrized(dummyjson_base_url,limit,skip,expected):
-    response = requests.get(f"{dummyjson_base_url}/users",params={"limit": limit, "skip": skip},timeout=10)
+    response = requests.get(f"{dummyjson_base_url}/users",params={"limit": limit, "skip": skip},timeout=TIMEOUT)
     assert response.status_code == 200
     response_json = response.json()
     users = response_json["users"]
@@ -129,7 +124,7 @@ def test_users_pagination_parametrized(dummyjson_base_url,limit,skip,expected):
     assert response_json["skip"] == skip
 
 def test_users_data_validation(dummyjson_base_url):
-    response = requests.get(f"{dummyjson_base_url}/users",params={"limit": 5, "skip": 0})
+    response = requests.get(f"{dummyjson_base_url}/users",params={"limit": 5, "skip": 0}, timeout=TIMEOUT)
     assert response.status_code == 200
     response_body = response.json()
     users = response_body["users"]
@@ -141,7 +136,7 @@ def test_users_data_validation(dummyjson_base_url):
         assert user["email"].strip() != ""
 
 def test_users_age_validation(dummyjson_base_url):
-    response = requests.get(f"{dummyjson_base_url}/users",params={"limit": 5, "skip": 0},timeout=10)
+    response = requests.get(f"{dummyjson_base_url}/users",params={"limit": 5, "skip": 0},timeout=TIMEOUT)
     assert response.status_code == 200
     response_json = response.json()
     users_list  = response_json["users"]
@@ -152,7 +147,7 @@ def test_users_age_validation(dummyjson_base_url):
         assert user["age"] > 0
 
 def test_users_unique_ids(dummyjson_base_url):
-    response = requests.get(f"{dummyjson_base_url}/users",params={"limit": 10, "skip": 0},timeout=10)
+    response = requests.get(f"{dummyjson_base_url}/users",params={"limit": 10, "skip": 0},timeout=TIMEOUT)
     assert response.status_code == 200
     response_json = response.json()
     user_list = response_json["users"]
@@ -163,10 +158,9 @@ def test_users_unique_ids(dummyjson_base_url):
         assert type(user["id"]) == int
         assert user["id"] not in seen_ids
         seen_ids.append(user["id"])
-        pprint(seen_ids)
 
 def test_users_unique_emails(dummyjson_base_url):
-    response = requests.get(f"{dummyjson_base_url}/users",params={"limit": 10, "skip": 0},timeout=10)
+    response = requests.get(f"{dummyjson_base_url}/users",params={"limit": 10, "skip": 0},timeout=TIMEOUT)
     assert response.status_code == 200
     response_json = response.json()
     users_list = response_json["users"]
@@ -180,7 +174,7 @@ def test_users_unique_emails(dummyjson_base_url):
         seen_emails.append(user["email"])
 
 def test_users_address_validation(dummyjson_base_url):
-    response = requests.get(f"{dummyjson_base_url}/users", params={"limit": 5, "skip": 0}, timeout=10)
+    response = requests.get(f"{dummyjson_base_url}/users", params={"limit": 5, "skip": 0}, timeout=TIMEOUT)
     assert response.status_code == 200
     response_json = response.json()
     users_list = response_json["users"]
@@ -192,10 +186,9 @@ def test_users_address_validation(dummyjson_base_url):
         assert "city" in address
         assert type(address["city"]) == str
         assert address["city"].strip() != ""
-        pprint(address["city"])
 
 def test_users_coordinates_validation(dummyjson_base_url):
-    response = requests.get(f"{dummyjson_base_url}/users", params={"limit": 5, "skip": 0}, timeout=10)
+    response = requests.get(f"{dummyjson_base_url}/users", params={"limit": 5, "skip": 0}, timeout=TIMEOUT)
     assert response.status_code == 200
     response_json = response.json()
     users_list = response_json["users"]
@@ -208,8 +201,8 @@ def test_users_coordinates_validation(dummyjson_base_url):
         coordinates = address["coordinates"]
         assert "lat" in coordinates
         assert "lng" in coordinates
-        assert isinstance(coordinates["lat"],(int, float))
-        assert isinstance(coordinates["lng"],(int, float))
+        assert type(coordinates["lat"]) in (int, float)
+        assert type(coordinates["lng"]) in (int, float)
         assert -90 <= coordinates["lat"] <= 90
         assert -180 <= coordinates["lng"] <= 180
 
@@ -247,42 +240,28 @@ def test_are_coordinates_valid(coordinates,expected):
     assert actual == expected
 
 def test_users_schema(dummyjson_base_url):
-    users = get_users(dummyjson_base_url,5)
+    response = get_users(dummyjson_base_url, 5)
+    assert response.status_code == 200
+
+    users = response.json()["users"]
     assert len(users) == 5
-    required_address_fields = {"city": str, "state": str, "postalCode": str, "coordinates": dict}
-    required_fields = {"id": int, "firstName": str,"lastName": str,"email": str, "age": int,"address": dict,"height": (int,float)}
+
+    required_fields = {
+        "id": int,
+        "firstName": str,
+        "lastName": str,
+        "email": str,
+        "age": int,
+        "address": dict,
+        "height": (int, float),
+    }
+    required_address_fields = {
+        "city": str,
+        "state": str,
+        "postalCode": str,
+        "coordinates": dict,
+    }
+
     for user in users:
-        for field, expected_type in required_fields.items():
-            assert field in user, f"missing field: {field}"
-            assert isinstance(user[field],expected_type), f"Wrong field type for field : {field}. expected: {expected_type}"
-        address = user["address"]
-        for field , expected_type in required_address_fields.items():
-            assert field in address, f"missing field: {field}"
-            assert isinstance(address[field], expected_type), f"Wrong field type for field : {field}. expected: {expected_type}"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        validate_schema(user, required_fields)
+        validate_schema(user["address"], required_address_fields)
