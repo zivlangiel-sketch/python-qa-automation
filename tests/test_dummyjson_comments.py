@@ -1,6 +1,6 @@
 import pytest
-from api_helpers import get_comments, get_comments_by_id, validate_schema, get_comments_by_post_id
-from pprint import pprint
+import requests
+from api_helpers import get_comments, get_comments_by_id, validate_schema, get_comments_by_post_id, get_all_comments
 
 REQUIRED_COMMENTS_CATALOG_FIELDS = {
     "comments": list,
@@ -72,6 +72,16 @@ def test_get_comments_pagination(dummyjson_base_url, limit, skip):
     assert response_body["skip"] == skip
     comments = response_body["comments"]
     assert len(comments) == limit
+    all_comments = get_all_comments(dummyjson_base_url)
+    all_ids = [comment["id"] for comment in all_comments]
+
+    expected_ids = all_ids[skip:skip + limit]
+    actual_ids = [
+        comment["id"] for comment in response.json()["comments"]
+    ]
+    assert actual_ids == expected_ids, (
+        f"Expected IDs: {expected_ids}, Actual IDs: {actual_ids}"
+    )
 
 
 @pytest.mark.parametrize("post_id",
@@ -89,6 +99,19 @@ def test_get_comments_by_post_id(dummyjson_base_url, post_id):
     for comment in comments:
         validate_comment_data(comment)
         assert comment["postId"] == post_id
+    all_comments = get_all_comments(dummyjson_base_url)
+    expected_ids = {
+        comment["id"]
+        for comment in all_comments
+        if comment["postId"] == post_id    }
+    actual_comments = response.json()["comments"]
+    actual_ids = {comment["id"] for comment in actual_comments}
+
+    assert len(actual_comments) == len(actual_ids)
+
+    assert actual_ids == expected_ids, (
+        f"Missing IDs: {expected_ids - actual_ids}, "
+        f"Unexpected IDs: {actual_ids - expected_ids}"    )
 
 def test_comments_pagination_no_overlap(dummyjson_base_url):
     response_1 = get_comments(dummyjson_base_url,limit=10,skip=0)
