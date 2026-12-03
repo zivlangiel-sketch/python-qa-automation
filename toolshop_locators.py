@@ -15,3 +15,6 @@ PRODUCT_PAGE_CONFIRMATION_TOAST = "#toast-container"
 PRODUCT_PAGE_NAV_CART = '[data-test="nav-cart"]'
 PRODUCT_PAGE_NAV_CART_COUNTER = "#lblCartCount"
 CART_PAGE_ITEM_LIST = ".ng-star-inserted"
+CART_PAGE_PRODUCT_TITLE = '[data-test="product-title"]'
+CART_PAGE_PRODUCT_QUANTITY = '[data-test="product-quantity"]'
+CART_PAGE_PRODUCT_PRICE = '[data-test="product-price"]'

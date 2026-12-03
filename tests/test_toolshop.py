@@ -44,7 +44,9 @@ def test_search_add_and_remove_product(page: Page):
     expect(page.locator(loc.PRODUCT_PAGE_NAV_CART_COUNTER)).to_have_text("2")
     page.locator(loc.PRODUCT_PAGE_NAV_CART).click()
     expect(page).to_have_url("https://practicesoftwaretesting.com/checkout")
-
-
-
-    page.pause()
+    cart_body = page.locator("tbody")
+    product_rows = cart_body.get_by_role("row")
+    expect(product_rows).to_have_count(1)
+    expect(product_rows.locator(loc.CART_PAGE_PRODUCT_TITLE)).to_have_text(claw_hammer_name)
+    expect(product_rows.locator(loc.CART_PAGE_PRODUCT_QUANTITY)).to_have_value("2")
+    expect(product_rows.locator(loc.CART_PAGE_PRODUCT_PRICE)).to_have_text(claw_hammer_price)
