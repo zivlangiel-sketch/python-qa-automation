@@ -34,6 +34,10 @@ def get_products(dummyjson_base_url, limit, skip=0):
     return response
 
 
+def add_product(dummyjson_base_url, payload):
+    return requests.post(f"{dummyjson_base_url}/products/add", json=payload, timeout=TIMEOUT)
+
+
 def search_products(dummyjson_base_url, query):
     response = requests.get(f"{dummyjson_base_url}/products/search", params={"q": query}, timeout=TIMEOUT)
     return response
