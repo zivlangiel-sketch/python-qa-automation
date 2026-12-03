@@ -28,3 +28,7 @@ def navigate_to_checkout(page: Page):
     expect(cart_products).to_have_count(1)
     page.locator(loc.CHECKOUT_BUTTON).click()
     expect(page).to_have_url("https://www.saucedemo.com/checkout-step-one.html")
+
+def open_practicesoftwaretesting(page: Page):
+    page.goto("https://practicesoftwaretesting.com")
+    expect(page).to_have_url("https://practicesoftwaretesting.com/")
