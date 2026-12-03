@@ -1,5 +1,7 @@
 # Python QA Automation
 
+![Tests](https://github.com/zivlangiel-sketch/python-qa-automation/actions/workflows/tests.yml/badge.svg)
+
 A hands-on QA automation portfolio focused on REST API testing and browser-based UI automation using Python.
 
 ## Tech Stack
@@ -66,14 +68,10 @@ Run UI tests only:
 python -m pytest tests/test_saucedemo.py -v
 ```
 
-## Latest Run
+## Test Status
 
-December 2, 2026:
-```
-152 passed, 1 warning in 96.34s
-```
-
-All collected test cases passed. One deprecation warning remains in the Playwright pytest integration.
+The badge above shows the latest GitHub Actions workflow status.
+See the [Actions tab](https://github.com/zivlangiel-sketch/python-qa-automation/actions/workflows/tests.yml) for run details and test report artifacts.
 
 ## Test Design Approach
 
@@ -85,7 +83,6 @@ All collected test cases passed. One deprecation warning remains in the Playwrig
 
 ## Next Steps
 
-- Strengthen pagination and filtering validation
-- GitHub Actions integration
+- Extend full-catalog pagination checks to users and products search
 - Page Object Model implementation
 - Expand UI and API coverage
