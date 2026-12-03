@@ -18,9 +18,6 @@ def test_products_search(dummyjson_base_url):
         ids.append(product["id"])
     assert len(ids) == len(set(ids)), "Duplicate IDs found"
 
-
-
-
 def test_products_validation(dummyjson_base_url):
     response = get_products(dummyjson_base_url,limit=5)
     assert response.status_code == 200
