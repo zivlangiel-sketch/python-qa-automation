@@ -30,10 +30,10 @@ def test_valid_login(page: Page):
                              ("", "", "Epic sadface: Username is required")])
 def test_invalid_login(page: Page, username, password, expected_error_message):
     page.goto("https://www.saucedemo.com/")
-    username_field = page.locator('[data-test="username"]')
-    password_field = page.locator('[data-test="password"]')
-    login_button = page.locator("[data-test=\"login-button\"]")
-    error_message = page.locator("[data-test=\"error\"]")
+    username_field = page.locator(loc.USERNAME_FIELD)
+    password_field = page.locator(loc.PASSWORD_FIELD)
+    login_button = page.locator(loc.LOGIN_BUTTON)
+    error_message = page.locator(loc.LOGIN_ERROR_MESSAGE)
 
     username_field.fill(username)
     password_field.fill(password)
@@ -120,7 +120,7 @@ def test_add_bike_light_to_cart(page: Page):
     cart_badge = page.locator(loc.CART_BADGE)
     expect(cart_badge).to_have_text("1")
     expect(button).to_have_text("Remove")
-    cart_button = page.locator('[data-test="shopping-cart-link"]')
+    cart_button = page.locator(loc.CART_LINK)
     cart_button.click()
     expect(page).to_have_url("https://www.saucedemo.com/cart.html")
     cart_list = page.locator(loc.CART_LIST)
@@ -129,48 +129,39 @@ def test_add_bike_light_to_cart(page: Page):
     expect(cart_items.locator(loc.PRODUCT_NAME)).to_have_text("Sauce Labs Bike Light")
 
 def test_complete_checkout(page: Page):
-    complete_login(page)
-    product = page.locator(loc.PRODUCTS)
     backpack_name = "Sauce Labs Backpack"
     backpack_price = "$29.99"
-    backpack = product.filter(has_text=backpack_name)
-    expect(backpack.locator(loc.INVENTORY_ITEM_PRICE)).to_have_text(backpack_price)
-    button = backpack.locator(loc.INVENTORY_ACTION_BUTTON)
-    button.click()
-    expect(button).to_have_text("Remove")
-    expect(page.locator(loc.CART_BADGE)).to_have_text("1")
-    expect(button).to_have_text("Remove")
-    page.locator(loc.CART_LINK).click()
-    expect(page).to_have_url("https://www.saucedemo.com/cart.html")
-    cart_products = page.locator(loc.PRODUCTS)
-    expect(cart_products).to_have_count(1)
-    expect(cart_products.locator(loc.PRODUCT_NAME)).to_have_text(backpack_name)
-    page.locator(loc.CHECKOUT_BUTTON).click()
-    expect(page).to_have_url("https://www.saucedemo.com/checkout-step-one.html")
-    first_name_field = page.locator(loc.CHECKOUT_FIRST_NAME_FIELD)
-    expect(first_name_field).to_have_attribute("placeholder","First Name")
+    navigate_to_checkout(page)
+
+    first_name_field = page.locator(loc.FIRST_NAME_FIELD)
+    expect(first_name_field).to_have_attribute("placeholder", "First Name")
     first_name_field.fill("inigo")
     expect(first_name_field).to_have_value("inigo")
-    last_name_field = page.locator('[data-test="lastName"]')
+
+    last_name_field = page.locator(loc.LAST_NAME_FIELD)
     expect(last_name_field).to_have_attribute("placeholder", "Last Name")
     last_name_field.fill("montoya")
     expect(last_name_field).to_have_value("montoya")
-    zip_field = page.locator("#postal-code")
-    expect(zip_field).to_have_attribute("placeholder","Zip/Postal Code")
+
+    zip_field = page.locator(loc.ZIP_CODE)
+    expect(zip_field).to_have_attribute("placeholder", "Zip/Postal Code")
     zip_field.fill("55555")
     expect(zip_field).to_have_value("55555")
-    page.locator("#continue").click()
+
+    page.locator(loc.CHECKOUT_CONTINUE_BUTTON).click()
     expect(page).to_have_url("https://www.saucedemo.com/checkout-step-two.html")
-    cart_products = page.locator(loc.PRODUCTS)
-    expect(cart_products.locator('[data-test="inventory-item-name"]')).to_have_text(backpack_name)
-    expect(cart_products.locator('[data-test="inventory-item-price"]')).to_have_text(backpack_price)
-    page.locator("#finish").click()
+    overview_items = page.locator(loc.PRODUCTS)
+    expect(overview_items).to_have_count(1)
+    expect(overview_items.locator(loc.PRODUCT_NAME)).to_have_text(backpack_name)
+    expect(overview_items.locator(loc.INVENTORY_ITEM_PRICE)).to_have_text(backpack_price)
+
+    page.locator(loc.FINISH_BUTTON).click()
     expect(page).to_have_url("https://www.saucedemo.com/checkout-complete.html")
-    expect(page.locator('[data-test="pony-express"]')).to_be_visible()
-    expect(page.locator('[data-test="complete-header"]')).to_be_visible()
-    expect(page.locator('[data-test="complete-header"]')).to_have_text("Thank you for your order!")
-    expect(page.locator(".complete-text")).to_be_visible()
-    expect(page.locator(".complete-text")).to_have_text("Your order has been dispatched, and will arrive just as fast as the pony can get there!")
+    expect(page.locator(loc.COMPLETE_IMAGE)).to_be_visible()
+    expect(page.locator(loc.COMPLETE_HEADER)).to_have_text("Thank you for your order!")
+    expect(page.locator(loc.COMPLETE_TEXT)).to_have_text(
+        "Your order has been dispatched, and will arrive just as fast as the pony can get there!")
+
 
 @pytest.mark.parametrize("first_name, last_name, zip_code, expected_error",
     [
@@ -181,7 +172,7 @@ def test_complete_checkout(page: Page):
 )
 def test_checkout_required_fields(page: Page,first_name, last_name, zip_code, expected_error):
     navigate_to_checkout(page)
-    page.locator(loc.CHECKOUT_FIRST_NAME_FIELD).fill(first_name)
+    page.locator(loc.FIRST_NAME_FIELD).fill(first_name)
     page.locator(loc.LAST_NAME_FIELD).fill(last_name)
     page.locator(loc.ZIP_CODE).fill(zip_code)
     page.locator(loc.CHECKOUT_CONTINUE_BUTTON).click()
@@ -189,23 +180,3 @@ def test_checkout_required_fields(page: Page,first_name, last_name, zip_code, ex
     expect(error_message).to_be_visible()
     expect(error_message).to_have_text(expected_error)
     expect(page).to_have_url("https://www.saucedemo.com/checkout-step-one.html")
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    # page.pause()

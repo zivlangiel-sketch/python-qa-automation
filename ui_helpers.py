@@ -8,8 +8,10 @@ def login(page: Page, username: str, password: str):
     page.locator(loc.PASSWORD_FIELD).fill(password)
     page.locator(loc.LOGIN_BUTTON).click()
 
+
 def complete_login(page: Page):
-        login(page, "standard_user", "secret_sauce")
+    login(page, "standard_user", "secret_sauce")
+
 
 def navigate_to_checkout(page: Page):
     complete_login(page)
