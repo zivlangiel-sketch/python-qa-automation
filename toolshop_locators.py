@@ -14,6 +14,8 @@ PRODUCT_PAGE_ADD_TO_CART_BUTTON = '[data-test="add-to-cart"]'
 PRODUCT_PAGE_CONFIRMATION_TOAST = "#toast-container"
 PRODUCT_PAGE_NAV_CART = '[data-test="nav-cart"]'
 PRODUCT_PAGE_NAV_CART_COUNTER = "#lblCartCount"
+
+# Cart page
 CART_PAGE_ROWS = "tbody"
 CART_PAGE_PRODUCT_TITLE = '[data-test="product-title"]'
 CART_PAGE_PRODUCT_QUANTITY = '[data-test="product-quantity"]'

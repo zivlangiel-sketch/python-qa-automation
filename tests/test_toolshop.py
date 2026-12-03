@@ -14,8 +14,26 @@ def test_search_add_and_remove_product(page: Page):
     expect(search_field).to_have_attribute("placeholder", "Search")
     search_field.fill("Hammer")
     expect(search_field).to_have_value("Hammer")
-    search_button.click()
-    expect(search_item).not_to_have_count(0)
+    with page.expect_response(
+            lambda response: (
+                    response.url == "https://api.practicesoftwaretesting.com/products/search"
+                    and response.request.method == "QUERY"
+                    and response.request.post_data_json == {"q": "Hammer"}
+            )
+    ) as response_info:
+        search_button.click()
+
+    response = response_info.value
+    assert response.status == 200
+    products = response.json()["data"]
+    expected_count = len(products)
+    assert expected_count > 0
+    expect(search_item).to_have_count(expected_count)
+    expected_names = []
+    for item in products:
+        expected_names.append(item["name"])
+    actual_names = search_item.locator(loc.HOME_PAGE_PRODUCT_NAME)
+    expect(actual_names).to_have_text(expected_names)
 
     for item in search_item.all():
         item_name = item.locator(loc.HOME_PAGE_PRODUCT_NAME)
