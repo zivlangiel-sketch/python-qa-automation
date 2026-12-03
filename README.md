@@ -73,6 +73,8 @@ python -m pytest tests/test_saucedemo.py -v
 The badge above shows the latest GitHub Actions workflow status.
 See the [Actions tab](https://github.com/zivlangiel-sketch/python-qa-automation/actions/workflows/tests.yml) for run details and test report artifacts.
 
+CI excludes `tests/test_toolshop.py` because the GitHub-hosted runner received a Cloudflare security verification page. Run this test locally with `python -m pytest tests/test_toolshop.py -v`.
+
 ## Test Design Approach
 
 - Risk-based coverage of positive and negative scenarios

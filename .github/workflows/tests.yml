@@ -27,8 +27,8 @@ jobs:
       - name: Install Chromium
         run: python -m playwright install --with-deps chromium
 
-      - name: Run tests
-        run: python -m pytest -v --junitxml=report.xml
+      - name: Run tests (Toolshop excluded)
+        run: python -m pytest -v --ignore=tests/test_toolshop.py --junitxml=report.xml
 
       - name: Upload test report
         if: always()
