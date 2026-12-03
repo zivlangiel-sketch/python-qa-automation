@@ -1,4 +1,4 @@
-import pytest
+from decimal import Decimal
 import toolshop_locators as loc
 from playwright.sync_api import expect, Page
 from ui_helpers import open_practicesoftwaretesting
@@ -44,9 +44,21 @@ def test_search_add_and_remove_product(page: Page):
     expect(page.locator(loc.PRODUCT_PAGE_NAV_CART_COUNTER)).to_have_text("2")
     page.locator(loc.PRODUCT_PAGE_NAV_CART).click()
     expect(page).to_have_url("https://practicesoftwaretesting.com/checkout")
-    cart_body = page.locator("tbody")
+    cart_body = page.locator(loc.CART_PAGE_ROWS)
     product_rows = cart_body.get_by_role("row")
     expect(product_rows).to_have_count(1)
     expect(product_rows.locator(loc.CART_PAGE_PRODUCT_TITLE)).to_have_text(claw_hammer_name)
     expect(product_rows.locator(loc.CART_PAGE_PRODUCT_QUANTITY)).to_have_value("2")
-    expect(product_rows.locator(loc.CART_PAGE_PRODUCT_PRICE)).to_have_text(claw_hammer_price)
+    expect(product_rows.locator(loc.CART_PAGE_PRODUCT_PRICE)).to_have_text(f"${claw_hammer_price}")
+    unit_price = Decimal(
+        product_rows.locator(loc.CART_PAGE_PRODUCT_PRICE)
+        .inner_text()
+        .replace("$", ""))
+    expected_total = unit_price * 2
+    expect(product_rows.locator(loc.CART_PAGE_PRODUCT_TOTAL_PRICE)
+           ).to_have_text(f"${expected_total:.2f}")
+    product_rows.locator(loc.CART_PAGE_PRODUCT_REMOVE_BTN).click()
+    expect(product_rows).to_have_count(0)
+    cart = page.locator("app-cart")
+    empty_message = cart.get_by_text("The cart is empty. Nothing to display.", exact=True)
+    expect(empty_message).to_be_visible()
