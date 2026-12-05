@@ -8,7 +8,6 @@ from api_helpers import (
     get_all_comments,
 )
 
-
 REQUIRED_COMMENTS_CATALOG_FIELDS = {
     "comments": list,
     "total": int,

@@ -1,7 +1,6 @@
 import pytest
-import requests
-from api_helpers import validate_schema, get_recipes, get_recipes_by_id, get_recipes_by_search, error_message
-from pprint import pprint
+
+from api_helpers import validate_schema, get_recipes, get_recipes_by_search, error_message
 
 REQUIRED_CATALOG_FIELDS = {
     "recipes": list,

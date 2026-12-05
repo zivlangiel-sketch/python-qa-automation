@@ -1,6 +1,3 @@
-import requests
-import pytest
-import api_helpers
 from api_helpers import login, get_authenticated_user
 
 

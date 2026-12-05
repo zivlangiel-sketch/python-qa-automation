@@ -1,5 +1,6 @@
 import pytest
 from playwright.sync_api import Page, expect
+
 import saucedemo_locators as loc
 from ui_helpers import login, complete_login, navigate_to_checkout
 

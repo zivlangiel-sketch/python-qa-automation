@@ -1,7 +1,4 @@
-import requests
-import pytest
-import api_helpers
-from api_helpers import login, get_authenticated_user, get_products, validate_schema, search_products
+from api_helpers import get_products, validate_schema, search_products
 
 def test_products_search(dummyjson_base_url):
     query = "phone"

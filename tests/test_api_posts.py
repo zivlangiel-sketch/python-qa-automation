@@ -1,6 +1,6 @@
-import requests
 import pytest
-import pprint
+import requests
+
 
 @pytest.mark.parametrize(
     "post_id, expected_id",[

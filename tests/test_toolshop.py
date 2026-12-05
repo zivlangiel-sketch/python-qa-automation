@@ -1,6 +1,8 @@
 from decimal import Decimal
-import toolshop_locators as loc
+
 from playwright.sync_api import expect, Page
+
+import toolshop_locators as loc
 from ui_helpers import open_practicesoftwaretesting
 
 
@@ -77,6 +79,5 @@ def test_search_add_and_remove_product(page: Page):
            ).to_have_text(f"${expected_total:.2f}")
     product_rows.locator(loc.CART_PAGE_PRODUCT_REMOVE_BTN).click()
     expect(product_rows).to_have_count(0)
-    cart = page.locator("app-cart")
-    empty_message = cart.get_by_text("The cart is empty. Nothing to display.", exact=True)
+    empty_message = page.get_by_text("The cart is empty. Nothing to display.", exact=True)
     expect(empty_message).to_be_visible()

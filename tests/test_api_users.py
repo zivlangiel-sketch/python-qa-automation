@@ -19,7 +19,7 @@ def test_get_users(jsonplaceholder_base_url, user_id, expected_id):
     assert type(user["username"]) == str
     assert user["username"].strip() != ""
 
-def test_404(jsonplaceholder_base_url):
+def test_get_nonexistent_user_returns_404(jsonplaceholder_base_url):
     response = requests.get(f"{jsonplaceholder_base_url}/users/9999", timeout=10)
     assert response.status_code == 404
     assert response.json() == {}

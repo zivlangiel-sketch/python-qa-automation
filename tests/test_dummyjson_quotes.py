@@ -1,4 +1,5 @@
 import pytest
+
 from api_helpers import validate_schema, get_quotes, get_quote_by_id, get_all_quotes
 
 REQUIRED_QUOTES_CATALOG_FIELDS = {

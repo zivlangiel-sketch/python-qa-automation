@@ -1,6 +1,13 @@
 import pytest
 from coupons import validate_coupon
 
+@pytest.fixture
+def valid_coupon():
+    return { "code": "SAVE20",
+             "discount": 20,
+             "active": True
+            }
+
 
 ##############################
 @pytest.mark.parametrize("coupon, expected", [({"code": "super1", "active": False, "discount": 45}, True),

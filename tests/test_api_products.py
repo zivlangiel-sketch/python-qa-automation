@@ -1,5 +1,7 @@
 import pytest
+
 from api_helpers import add_product
+
 
 @pytest.mark.parametrize("payload",
     [

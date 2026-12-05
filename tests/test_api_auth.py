@@ -1,5 +1,6 @@
-import requests
 import pytest
+import requests
+
 
 @pytest.mark.parametrize("payload",
     [
@@ -33,17 +34,6 @@ def test_login_success(dummyjson_base_url,payload):
     response_after_validation_body = response_after_validation.json()
     assert response_after_validation_body["username"] == payload["username"]
 
-
-def test_get_auth_me_without_token(dummyjson_base_url):
-    response = requests.get(f"{dummyjson_base_url}/auth/me",timeout=10)
-    assert response.status_code == 401
-
-def test_get_auth_me_invalid_token(dummyjson_base_url):
-    headers = {"Authorization": "Bearer invalid_token_123"}
-    response = requests.get(f"{dummyjson_base_url}/auth/me", headers=headers, timeout=10)
-    print(response.status_code)
-    print(response.json())
-#################NOW INSTEAD OF MULTIPLE FUNCTIONS - ONE FUNCTION WITH PARAMETERS##############################################
 @pytest.mark.parametrize(
     "headers,expected_status,expected_message",
     [
@@ -59,13 +49,13 @@ def test_auth_unauthorized(dummyjson_base_url,headers,expected_status,expected_m
     assert "message" in response_body
     assert response_body["message"] == expected_message
 
-def test_get_me_with_fixture(dummyjson_base_url,auth_headers):
+def test_auth_me_returns_logged_in_user(dummyjson_base_url, auth_headers):
     response = requests.get(f"{dummyjson_base_url}/auth/me", headers=auth_headers,timeout=10)
     assert response.status_code == 200
     response_body = response.json()
     assert "username" in response_body and response_body["username"] == "emilys"
 
-def test_get_me_email_with_fixture(current_user):
+def test_auth_me_returns_user_email(current_user):
     assert "email" in current_user
     assert type(current_user["email"]) == str
     assert current_user["email"].strip() != ""

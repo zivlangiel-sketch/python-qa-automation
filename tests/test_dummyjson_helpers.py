@@ -4,7 +4,7 @@ from api_helpers import get_users, get_user_by_id
 
 
 @pytest.mark.parametrize("limit", [3, 5, 10, 16, 35, 99])
-def test_users_age_with_helper(dummyjson_base_url, limit):
+def test_users_age_is_valid_per_page(dummyjson_base_url, limit):
     response = get_users(dummyjson_base_url, limit, skip=0)
     assert response.status_code == 200
 
@@ -17,7 +17,7 @@ def test_users_age_with_helper(dummyjson_base_url, limit):
         assert user["age"] > 0
 
 
-def test_users_pages_with_helper(dummyjson_base_url):
+def test_users_pagination_returns_requested_page(dummyjson_base_url):
     first_response = get_users(dummyjson_base_url, limit=5, skip=0)
     second_response = get_users(dummyjson_base_url, limit=5, skip=5)
 

@@ -1,14 +1,9 @@
 import pytest
 import requests
+
 from api_helpers import TIMEOUT, get_cart_by_id, get_recipes_by_id
 
 
-@pytest.fixture
-def valid_coupon():
-    return { "code": "SAVE20",
-             "discount": 20,
-             "active": True
-            }
 @pytest.fixture
 def jsonplaceholder_base_url():
     return "https://jsonplaceholder.typicode.com"
