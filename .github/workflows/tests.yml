@@ -2,37 +2,37 @@ name: Tests
 
 on:
   push:
-    branches: [master]
   pull_request:
-    branches: [master]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+
 jobs:
-  tests:
+  api-tests:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-          cache: pip
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: python -m pip install -r requirements.txt
+      - run: >-
+          python -m pytest tests/
+          --ignore=tests/test_saucedemo.py
+          --ignore=tests/test_toolshop.py -v
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Install Chromium
-        run: python -m playwright install --with-deps chromium
-
-      - name: Run tests (Toolshop excluded)
-        run: python -m pytest -v --ignore=tests/test_toolshop.py --junitxml=report.xml
-
-      - name: Upload test report
-        if: always()
-        uses: actions/upload-artifact@v4
+  ui-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
         with:
-          name: test-report
-          path: report.xml
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: python -m pip install -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: >-
+          python -m pytest tests/test_saucedemo.py -v
