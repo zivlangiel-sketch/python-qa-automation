@@ -1,23 +1,25 @@
 import pytest
 from playwright.sync_api import Page, expect
-
 import saucedemo_locators as loc
 from ui_helpers import login, complete_login, navigate_to_checkout
+from pages.login_page import LoginPage
 
 
 def test_homepage_title(page: Page):
-    page.goto("https://www.saucedemo.com/")
+    login_page = LoginPage(page)
+    login_page.open()
     expect(page).to_have_title("Swag Labs")
 
+
 def test_valid_login(page: Page):
-    page.goto("https://www.saucedemo.com/")
-    page.locator(loc.USERNAME_FIELD).fill("standard_user")
-    page.locator(loc.PASSWORD_FIELD).fill("secret_sauce")
-    page.locator(loc.LOGIN_BUTTON).click()
+    login_page = LoginPage(page)
+    login_page.open()
+    login_page.login("standard_user","secret_sauce")
     expect(page.locator(loc.PRODUCTS_HEADLINE)).to_be_visible()
     expect(page.locator(loc.PRODUCTS_HEADLINE)).to_have_text("Products")
     expect(page.locator(loc.PRODUCTS).first).to_be_visible()
     expect(page.locator(loc.PRODUCTS)).to_have_count(6)
+
 
 @pytest.mark.parametrize("username, password, expected_error_message",
                          [
@@ -30,18 +32,13 @@ def test_valid_login(page: Page):
                              ("standard_user", "", "Epic sadface: Password is required"),
                              ("", "", "Epic sadface: Username is required")])
 def test_invalid_login(page: Page, username, password, expected_error_message):
-    page.goto("https://www.saucedemo.com/")
-    username_field = page.locator(loc.USERNAME_FIELD)
-    password_field = page.locator(loc.PASSWORD_FIELD)
-    login_button = page.locator(loc.LOGIN_BUTTON)
-    error_message = page.locator(loc.LOGIN_ERROR_MESSAGE)
-
-    username_field.fill(username)
-    password_field.fill(password)
-    login_button.click()
-    expect(error_message).to_be_visible()
-    expect(error_message).to_have_text(expected_error_message)
+    login_page = LoginPage(page)
+    login_page.open()
+    login_page.login(username,password)
+    expect(login_page.error_message).to_be_visible()
+    expect(login_page.error_message).to_have_text(expected_error_message)
     expect(page).to_have_url("https://www.saucedemo.com/")
+
 
 def test_product_inventory(page: Page):
     login(page, "standard_user", "secret_sauce")
@@ -52,6 +49,7 @@ def test_product_inventory(page: Page):
     expect(bike_light).to_have_count(1)
     expect(bike_light.locator(loc.PRODUCT_NAME)).to_have_text("Sauce Labs Bike Light")
     expect(bike_light.locator(loc.INVENTORY_ITEM_PRICE)).to_have_text("$9.99")
+
 
 def test_add_product_to_cart(page: Page):
     login(page, "standard_user", "secret_sauce")
@@ -70,9 +68,10 @@ def test_add_product_to_cart(page: Page):
     expect(cart.locator(loc.PRODUCTS)).to_have_count(1)
     expect(cart.locator(loc.PRODUCT_NAME)).to_have_text("Sauce Labs Backpack")
 
+
 def test_all_inventory_products(page: Page):
-    login(page,"standard_user","secret_sauce")
-    inventory_list  = page.locator(loc.INVENTORY_LIST)
+    login(page, "standard_user", "secret_sauce")
+    inventory_list = page.locator(loc.INVENTORY_LIST)
     products_list = inventory_list.locator(loc.PRODUCTS)
     expect(products_list).to_have_count(6)
     products = products_list.all()
@@ -85,6 +84,7 @@ def test_all_inventory_products(page: Page):
         expect(product_price).to_be_visible()
         expect(add_button).to_be_visible()
         expect(add_button).to_have_text("Add to cart")
+
 
 def test_multiple_products_cart(page: Page):
     complete_login(page)
@@ -102,11 +102,12 @@ def test_multiple_products_cart(page: Page):
     cart_products = cart_list.locator(loc.PRODUCTS)
     expect(cart_products).to_have_count(6)
     backpack = cart_products.filter(has_text="Sauce Labs Backpack")
-    button = backpack.get_by_role("button", name= "Remove")
+    button = backpack.get_by_role("button", name="Remove")
     button.click()
     expect(backpack).not_to_be_visible()
     expect(cart_products).to_have_count(5)
     expect(cart_badge).to_have_text("5")
+
 
 def test_add_bike_light_to_cart(page: Page):
     complete_login(page)
@@ -128,6 +129,7 @@ def test_add_bike_light_to_cart(page: Page):
     cart_items = cart_list.locator(loc.PRODUCTS)
     expect(cart_items).to_have_count(1)
     expect(cart_items.locator(loc.PRODUCT_NAME)).to_have_text("Sauce Labs Bike Light")
+
 
 def test_complete_checkout(page: Page):
     backpack_name = "Sauce Labs Backpack"
@@ -165,13 +167,13 @@ def test_complete_checkout(page: Page):
 
 
 @pytest.mark.parametrize("first_name, last_name, zip_code, expected_error",
-    [
-        ("","Cohen","55555","Error: First Name is required"),
-("David","","55555","Error: Last Name is required"),
-("David","Cohen","","Error: Postal Code is required"),
-    ]
-)
-def test_checkout_required_fields(page: Page,first_name, last_name, zip_code, expected_error):
+                         [
+                             ("", "Cohen", "55555", "Error: First Name is required"),
+                             ("David", "", "55555", "Error: Last Name is required"),
+                             ("David", "Cohen", "", "Error: Postal Code is required"),
+                         ]
+                         )
+def test_checkout_required_fields(page: Page, first_name, last_name, zip_code, expected_error):
     navigate_to_checkout(page)
     page.locator(loc.FIRST_NAME_FIELD).fill(first_name)
     page.locator(loc.LAST_NAME_FIELD).fill(last_name)
