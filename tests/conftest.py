@@ -1,7 +1,8 @@
 import pytest
 import requests
-
 from api_helpers import TIMEOUT, get_cart_by_id, get_recipes_by_id
+from pages.demo_web_shop.home_page import HomePage
+from pages.demo_web_shop.books_page import BooksPage
 
 
 @pytest.fixture
@@ -44,4 +45,12 @@ def recipe_data(dummyjson_base_url):
         return response.json()
 
     return fetch_recipe
+
+@pytest.fixture
+def books_page(page):
+    home_page = HomePage(page)
+    home_page.open()
+    home_page.go_to_books()
+    books_page = BooksPage(page)
+    return books_page
 
