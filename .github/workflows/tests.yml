@@ -20,11 +20,7 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - run: python -m pip install -r requirements.txt
-      - run: >-
-          python -m pytest tests/
-          --ignore=tests/test_saucedemo.py
-          --ignore=tests/test_toolshop.py -v
-          --junitxml=api-report.xml
+      - run: python -m pytest tests/ --ignore=tests/test_saucedemo.py --ignore=tests/test_toolshop.py --ignore=tests/test_demo_web_shop.py -v --junitxml=api-report.xml
       - name: Publish API test summary
         if: always()
         run: python scripts/test_summary.py api-report.xml "API & Unit Tests"
@@ -38,9 +34,7 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
       - run: python -m pip install -r requirements.txt
       - run: python -m playwright install --with-deps chromium
-      - run: >-
-          python -m pytest tests/test_saucedemo.py -v
-          --junitxml=ui-report.xml
+      - run: python -m pytest tests/test_saucedemo.py tests/test_demo_web_shop.py -v --junitxml=ui-report.xml
       - name: Publish UI test summary
         if: always()
         run: python scripts/test_summary.py ui-report.xml "Playwright UI Tests"
